@@ -3,6 +3,7 @@ const {PRODUCT,AMOUNT,database,session,send,safeError,sameOrigin,paystack}=requi
 module.exports=async function(req,res){
  if(req.method!=='POST')return send(res,405,{error:'Method not allowed'});
  if(!sameOrigin(req))return send(res,403,{error:'Invalid request origin'});
+ if(Date.now()<Date.parse('2026-12-01T00:00:00+01:00')||Date.now()>=Date.parse('2027-01-01T00:00:00+01:00'))return send(res,410,{error:'The December 2026 ₦5,000 promotion has ended. Contact Sir Oyedot for the current training price.'});
  try{
   const email=String(req.body?.email||'').trim().toLowerCase();
   const name=String(req.body?.name||'').trim().slice(0,100);
