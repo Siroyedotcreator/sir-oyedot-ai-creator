@@ -1,0 +1,2 @@
+'use strict';
+(async()=>{const status=document.querySelector('#status');try{const a=await window.oyedotAuth;document.querySelector('#logout').onclick=a.signOut;const profile=await a.requireProfile();if(!profile)return;document.querySelector('#welcome').textContent='Signed in as '+profile.email+'.';if(profile.role==='admin')document.querySelector('#admin-link').classList.remove('hidden')}catch(e){status.textContent=e.message}})();
