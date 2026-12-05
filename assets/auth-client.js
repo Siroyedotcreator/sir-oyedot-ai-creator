@@ -14,6 +14,6 @@ window.oyedotAuth=(async()=>{
   return data;
  }
  async function requireProfile(){try{return (await authFetch('/api/auth/me')).user}catch(e){if(e.message.includes('Sign in')||e.message.includes('verified')){location.href='/auth.html?next='+encodeURIComponent(location.pathname);return null}throw e}}
- async function signOut(){await client.auth.signOut({scope:'local'});location.href='/auth.html'}
+ async function signOut(){await client.auth.signOut({scope:'global'});location.href='/auth.html'}
  return {client,authFetch,requireProfile,signOut};
 })();

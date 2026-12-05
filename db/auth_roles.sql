@@ -21,4 +21,4 @@ CREATE INDEX IF NOT EXISTS idx_entitlement_user_access ON training_entitlements 
 ALTER TABLE site_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE payment_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE training_entitlements ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON TABLE site_roles,payment_orders,training_entitlements FROM anon,authenticated;
+DO $ BEGIN IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='anon') THEN EXECUTE 'REVOKE ALL ON TABLE site_roles,payment_orders,training_entitlements FROM anon'; END IF; IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN EXECUTE 'REVOKE ALL ON TABLE site_roles,payment_orders,training_entitlements FROM authenticated'; END IF; END $;
