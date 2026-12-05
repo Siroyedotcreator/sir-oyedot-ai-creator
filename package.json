@@ -1,9 +1,15 @@
 {
-  "name": "sir-oyedot-ai-creator-backend",
+  "name": "sir-oyedot-payment-backend",
   "private": true,
   "version": "1.0.0",
-  "type": "module",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "@vercel/blob": "2.9.0"
+    "pg": "8.13.1"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
   }
 }
