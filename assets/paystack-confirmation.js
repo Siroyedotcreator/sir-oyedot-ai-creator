@@ -1,13 +1,14 @@
 'use strict';
-(async function(){
+(async()=>{
 const title=document.querySelector('#heading'),info=document.querySelector('#details'),reference=document.querySelector('#reference');
 const ref=new URLSearchParams(location.search).get('reference')||new URLSearchParams(location.search).get('trxref');
-if(!ref){title.textContent='No payment reference found';info.textContent='You may have cancelled checkout or returned without a transaction reference. No access has been granted.';return}
+if(!ref){title.textContent='No payment reference found';info.textContent='You may have cancelled checkout. No access has been granted.';return}
 reference.hidden=false;reference.textContent='Reference: '+ref;
-try{const r=await fetch('/api/payments/confirm?reference='+encodeURIComponent(ref),{credentials:'same-origin',cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.error||'Unable to verify payment');
-if(data.status==='paid'){title.textContent='Payment successful!';info.textContent='Your payment has been verified by the server. Your training access is now available on this browser.'}
-else if(data.status==='failed'){title.textContent='Payment unsuccessful';info.textContent='This transaction was not successful. You have not been charged by this website, and access remains locked. You can retry checkout.'}
-else if(data.status==='mismatch'){title.textContent='Payment needs review';info.textContent='The returned payment details did not match the order. Access has not been granted. Please contact support.'}
-else{title.textContent='Payment not completed yet';info.textContent='Paystack has not confirmed a successful payment. Access is locked. Check your transaction history or contact support if your bank was debited.'}
-}catch(e){title.textContent='Verification unavailable';info.textContent=e.message+'. Access remains locked until payment verification succeeds.'}
+try{const auth=await window.oyedotAuth;const profile=await auth.requireProfile();if(!profile)return;
+const data=await auth.authFetch('/api/payments/confirm?reference='+encodeURIComponent(ref));
+if(data.status==='paid'){title.textContent='Payment successful!';info.textContent='Your payment was verified on the server. Training access is now linked to your account.'}
+else if(data.status==='failed'){title.textContent='Payment unsuccessful';info.textContent='No verified payment was received. Training access remains locked. If your bank was debited, contact support.'}
+else if(data.status==='mismatch'){title.textContent='Payment needs review';info.textContent='The payment details did not match the order. Access has not been granted. Contact support.'}
+else{title.textContent='Payment not completed';info.textContent='Paystack has not confirmed success yet. Access is locked; try checking the purchase history.'}
+}catch(e){title.textContent='Verification unavailable';info.textContent=e.message+'. No training access was granted.'}
 })();

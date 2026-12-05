@@ -16,3 +16,9 @@ CREATE INDEX IF NOT EXISTS idx_entitlement_user_access ON training_entitlements 
 -- ON CONFLICT (user_id) DO UPDATE SET role='admin';
 -- REVOKE admin from a user by setting role='user'; never use raw_user_meta_data for authorization.
 -- A role not found in site_roles always defaults to 'user'.
+
+-- Restrict Data API visibility even if tables reside in the public schema.
+ALTER TABLE site_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE payment_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE training_entitlements ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE site_roles,payment_orders,training_entitlements FROM anon,authenticated;

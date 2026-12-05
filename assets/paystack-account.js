@@ -1,7 +1,12 @@
 'use strict';
-(async function(){
+(async()=>{
 const access=document.querySelector('#access'),history=document.querySelector('#history');
-try{const r=await fetch('/api/payments/access',{credentials:'same-origin',cache:'no-store'});const data=await r.json();if(data.accessGranted&&r.ok){const h=document.createElement('div'),p=document.createElement('p'),ul=document.createElement('ol');h.textContent=data.course.title;h.style.fontWeight='800';p.textContent=data.course.welcome+' '+data.course.note;ul.className='lessons';data.course.lessons.forEach(item=>{const li=document.createElement('li');li.textContent=item;ul.append(li)});access.replaceChildren(h,p,ul)}else access.textContent='Your training content is locked until a successful payment is verified.'}catch{access.textContent='Unable to check training access. Please try again.'}
-try{const r=await fetch('/api/payments/history',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();history.replaceChildren();if(!data.transactions?.length){history.textContent='No payments recorded on this browser yet.';return}
-data.transactions.forEach(item=>{const row=document.createElement('div');row.className='tx';const name=document.createElement('strong'),details=document.createElement('div'),status=document.createElement('span');name.textContent='AI Video Creation Training';details.textContent=new Date(item.created_at).toLocaleDateString()+' · ₦'+(item.amount_kobo/100).toLocaleString('en-NG')+' · '+item.reference;details.className='muted';status.textContent=item.status.toUpperCase();status.className='tag';row.append(name,details,status);history.append(row)})}catch{history.textContent='Unable to load payment history.'}
+try{const auth=await window.oyedotAuth;const profile=await auth.requireProfile();if(!profile)return;
+const r=await auth.authFetch('/api/payments/access').catch(e=>({error:e.message}));
+if(r.accessGranted){const h=document.createElement('strong'),p=document.createElement('p'),ul=document.createElement('ol');h.textContent=r.course.title;p.textContent=r.course.welcome+' '+r.course.note;ul.className='lessons';r.course.lessons.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.append(li)});access.replaceChildren(h,p,ul)}
+else access.textContent=r.error||'Training content is locked until a successful payment is verified.';
+try{const data=await auth.authFetch('/api/payments/history');history.replaceChildren();if(!data.transactions.length){history.textContent='No purchases found for this account yet.';return}
+data.transactions.forEach(item=>{const row=document.createElement('div'),name=document.createElement('strong'),details=document.createElement('div'),status=document.createElement('span');row.className='tx';name.textContent='AI Video Creation Training';details.textContent=new Date(item.created_at).toLocaleDateString()+' · ₦'+(item.amount_kobo/100).toLocaleString('en-NG')+' · '+item.reference;details.className='muted';status.className='tag';status.textContent=item.status.toUpperCase();row.append(name,details,status);history.append(row)})}
+catch(e){history.textContent=e.message}
+}catch(e){access.textContent=e.message;history.textContent='History unavailable.'}
 })();
