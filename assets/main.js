@@ -316,3 +316,9 @@ reducedMotion.addEventListener?.('change', initializeMotion);
     if(perfume){notes.append(button('Watch VELORA',()=>{list=clips;filters.firstElementChild.click();play(perfume)}),start());grid.after(notes)}
   }
 })();
+
+;(()=>{
+ if(!/^\/(?:index|about|contact|projects|training|press|media-kit|creative-process|documentaries|asejire|ai-video-adverts|ai-filmmaking|video-brief-guide)?(?:\.html)?$/.test(location.pathname))return;
+ const script=document.createElement('script');
+ script.src='/_vercel/insights/script.js';document.head.append(script);
+})();
